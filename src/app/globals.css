@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Kyrgyz New Year: flag red + sun gold on a warm felt-and-candlelight base. */
+  --color-paper: #fff8ee;
+  --color-cream: #f7ead6;
+  --color-ink: #2b1a12;
+  --color-muted: #7a6656;
+  --color-line: #ecdcc4;
+  --color-brand: #c8102e;
+  --color-brand-dark: #8f0b20;
+  --color-pine: #2e6b46;
+  --color-gold: #e6a532;
+  --color-night: #14213d;
+  --font-sans: var(--font-body);
+  --font-logo: var(--font-logo);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Festive display face for headings (Lobster has one weight, so never fake-bold it). */
+h1,
+h2,
+.font-festive {
+  font-family: var(--font-logo), cursive;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-synthesis: none;
+  line-height: 1.1;
+}
+
+/* Solid, slightly 3D red button — same feel as a physical button, no gradients. */
+.btn-brand {
+  background: var(--color-brand);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--color-brand-dark);
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background 0.15s ease;
+}
+.btn-brand:hover {
+  background: #d91a38;
+}
+.btn-brand:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--color-brand-dark);
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+}
+
+/* Posters keep their own night colours on a light page. */
+.text-shine {
+  color: #ffd98a;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 50s linear infinite;
+}
+.marquee-reverse {
+  animation: marquee 60s linear infinite reverse;
+}
+
+/* Garland bulbs glow and twinkle at staggered times. */
+@keyframes twinkle-bulb {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 8px currentColor);
+  }
+  50% {
+    opacity: 0.45;
+    filter: none;
+  }
+}
+.garland-bulb {
+  animation: twinkle-bulb 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

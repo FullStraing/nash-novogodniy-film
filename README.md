@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Наш новогодний фильм — MVP для Кыргызстана
 
-## Getting Started
+Персональный новогодний мультфильм, где герои — ваша семья: клиент присылает фото, сразу
+получает бесплатную афишу, платит по QR и через 24 часа получает фильм в WhatsApp.
 
-First, run the development server:
+**Документация:** [бизнес-идея и конкурент](docs/BUSINESS.md) · [устройство кода](docs/ARCHITECTURE.md) ·
+[примеры и генерация](docs/CONTENT.md) · [статус и задачи](docs/STATUS.md) ·
+[журнал работ](docs/WORKLOG.md) · [исследование рынка](docs/research/market-report.md).
+ИИ-агентам: начните с [AGENTS.md](AGENTS.md).
+
+Лендинг + заказ в 3 касания + бесплатная афиша + оплата по QR на личный счёт с ручным подтверждением через Telegram.
+
+## Как устроена оплата
+
+1. Клиент оформляет заказ → сайт выдаёт код `TS-XXXX` и **уникальную сумму** (цена минус 1–49 сом, например 1 950 вместо 1 990).
+2. Тебе в Telegram приходит заказ с фото и суммой.
+3. Клиент платит по твоему QR и жмёт «Я оплатил» (может приложить чек).
+4. Тебе в Telegram приходит: «проверь поступление ровно 1 950 сом» + кнопки-ссылки «написать клиенту ✅» / «уточнить» в WhatsApp.
+5. Проверяешь в приложении банка (не по скриншоту!) и жмёшь ссылку — WhatsApp открывается с готовым текстом.
+
+## Запуск за 10 минут
+
+1. **Telegram-бот:** в Telegram напиши @BotFather → `/newbot` → получи токен. Напиши своему боту любое сообщение, потом открой
+   `https://api.telegram.org/bot<ТОКЕН>/getUpdates` и возьми `chat.id`.
+2. **QR:** сохрани картинку QR из MBank как `public/qr.png`.
+3. **Настройки:** скопируй `.env.example` → `.env.local` и заполни.
+4. **Локально:** `npm install && npm run dev` → http://localhost:3000
+5. **В интернет:** залей на GitHub → импортируй в Vercel → добавь те же переменные в Settings → Environment Variables → Deploy.
+
+Без `GEMINI_API_KEY` афиша делается из фото клиента (мгновенно). С ключом — рисуется AI-афиша (10–20 сек).
+
+## Команды
+
+- `npm run dev` — разработка
+- `npm test` — тесты
+- `npm run build` — сборка
+
+## Примеры фильмов и картинки на главной
+
+Файлы лежат в `public/examples/`, пути и подписи — в `src/lib/examples.ts`. Пока файла нет,
+на его месте нарисованная заглушка. Как делать новые примеры (Google Flow, промпты, ffmpeg):
+[docs/CONTENT.md](docs/CONTENT.md).
+
+## График цен
+
+Цены растут по датам из `src/lib/pricing.ts` (18, 20, 22, 24, 26, 28 декабря, полночь по Бишкеку). Сервер берёт с клиента цену на момент заказа, а таймер на сайте считает время до следующего повышения.
+
+## Генерация демо-роликов и картинок
+
+Нужен ключ Gemini API с платным Tier 1 (видео без него недоступно): https://aistudio.google.com/apikey. Добавьте `GEMINI_API_KEY=...` в `.env.local`, затем:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run demos
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Скрипт создаст в `public/examples/` 15 картинок и 4 ролика по 10 секунд со звуком (Gemini Omni Flash, 720p). Это стоит примерно $3–4. Уже готовые файлы он пропускает; `npm run demos -- --force` пересоздаст всё заново. Промпты лежат в `scripts/demos/prompts.mjs`. Все герои в демо вымышленные.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Видео на главной
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`scripts/make-hero.sh [clip.mp4]` собирает `public/examples/hero.mp4` из `hero.jpg`: экран
+телевизора на картинке заменяется движущимся мультфильмом (переданный ролик вписывается в экран;
+без аргумента — медленный наезд на то, что уже на экране). Углы экрана заданы в начале скрипта.
